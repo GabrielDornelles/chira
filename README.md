@@ -67,6 +67,17 @@ Details and caveats in [docs/RESEARCH.md](docs/RESEARCH.md).
 </tr>
 </table>
 
+## Docker
+
+Needs an NVIDIA GPU, Docker with Compose and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
+
+```bash
+docker compose up -d --build          # builds, downloads and exports the models, starts on port 8787
+docker compose logs -f chira          # the first start compiles the TensorRT engines (~15 min), wait for "engine ready"
+```
+
+The page is open to the network and has no login; `HOST=127.0.0.1` keeps it on the machine.
+
 ## Quick start
 
 **Requirements:** Linux, an NVIDIA GPU (tested: RTX 2060) with CUDA 12 + cuDNN 9, `ffmpeg`, a recent Rust toolchain, Chrome/Firefox.

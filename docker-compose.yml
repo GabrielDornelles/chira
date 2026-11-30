@@ -1,0 +1,36 @@
+# docker compose up -d --build     then open http://<server-ip>:8787
+services:
+  models:
+    build:
+      context: .
+      dockerfile: docker/models.Dockerfile
+    volumes:
+      - ./models:/models
+
+  chira:
+    build: .
+    depends_on:
+      models:
+        condition: service_completed_successfully
+    # host network: camera discovery sees the real LAN. The page is open to the network and has no login;
+    # HOST=127.0.0.1 keeps it on this machine only
+    network_mode: host
+    environment:
+      HOST: ${HOST:-0.0.0.0}
+      PORT: ${PORT:-8787}
+      EP: ${EP:-trt}
+    volumes:
+      - ./models:/app/models:ro
+      - ./data:/app/data
+      - ./trt_cache:/app/trt_cache
+      - ./videos:/app/videos:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    init: true
+    stop_signal: SIGINT
+    restart: unless-stopped

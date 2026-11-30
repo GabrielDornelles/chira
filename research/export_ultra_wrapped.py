@@ -39,8 +39,9 @@ class Wrapper(torch.nn.Module):
         c = self.keep[bi.gather(1, si)].float()
         return torch.cat([b[..., :2] - b[..., 2:] / 2, b[..., :2] + b[..., 2:] / 2, sv.unsqueeze(-1), c.unsqueeze(-1)], -1)
 
-w = Wrapper(det).cuda().eval()
-x = torch.randint(0, 255, (1, *IMGSZ, 3), dtype=torch.uint8).cuda()
+dev = "cuda" if torch.cuda.is_available() else "cpu"
+w = Wrapper(det).to(dev).eval()
+x = torch.randint(0, 255, (1, *IMGSZ, 3), dtype=torch.uint8).to(dev)
 with torch.no_grad():
     print("out", w(x).shape)
     torch.onnx.export(w, x, out, input_names=["images"], output_names=["output"], opset_version=17, dynamic_axes={"images": {0: "batch"}, "output": {0: "batch"}})
